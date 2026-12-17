@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "tributaries-ess",
-    platforms: [.macOS(.v15)],
+    platforms: [.macOS(.v15), .iOS(.v18)],
     products: [
         .library(name: "EssComponent", targets: ["EssComponent"]),
         .executable(name: "ess", targets: ["EssApp"]),
