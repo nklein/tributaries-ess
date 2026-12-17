@@ -5,6 +5,7 @@ let package = Package(
     name: "tributaries-ess",
     platforms: [.macOS(.v15)],
     products: [
+        .library(name: "EssComponent", targets: ["EssComponent"]),
         .executable(name: "ess", targets: ["EssApp"]),
     ],
     dependencies: [
@@ -18,11 +19,19 @@ let package = Package(
     targets: [
         // The simulation: species, creatures, and the payoff matrix. No UI, no gRPC.
         .target(name: "EssCore"),
-        // The app: the component, the window, and the command line.
+        // The component: its spec, its simulation clock, and its view.
+        .target(
+            name: "EssComponent",
+            dependencies: [
+                "EssCore",
+                .product(name: "TributariesKit", package: "tributaries-swift-kit"),
+            ]
+        ),
+        // The standalone app: the command line, and a window per instance.
         .executableTarget(
             name: "EssApp",
             dependencies: [
-                "EssCore",
+                "EssComponent",
                 .product(name: "TributariesKit", package: "tributaries-swift-kit"),
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
                 .product(name: "Logging", package: "swift-log"),
@@ -30,9 +39,9 @@ let package = Package(
         ),
         .testTarget(name: "EssCoreTests", dependencies: ["EssCore"]),
         .testTarget(
-            name: "EssAppTests",
+            name: "EssComponentTests",
             dependencies: [
-                "EssApp", "EssCore",
+                "EssComponent", "EssCore",
                 .product(name: "TributariesKit", package: "tributaries-swift-kit"),
             ]
         ),

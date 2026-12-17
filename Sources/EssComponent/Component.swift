@@ -111,7 +111,7 @@ func settings(from config: [String: JSONValue]) throws -> (EssSettings, timeScal
     return (s, value("time_scale", 1), look)
 }
 
-let essSpec = FactorySpec(
+public let essSpec = FactorySpec(
     name: "ess",
     description: "Creatures on a flat torus, one species per ID, competing through a 5×5 payoff matrix, "
         + "in a window of its own. Takes six trait weights per ID, such as proximity-weights/6's: T1–T5 "

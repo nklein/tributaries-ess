@@ -2,6 +2,7 @@ import AppKit
 import ArgumentParser
 import Foundation
 import Logging
+import EssComponent
 import TributariesKit
 
 struct Options: ParsableArguments {

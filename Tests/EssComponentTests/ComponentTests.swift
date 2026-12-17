@@ -5,7 +5,7 @@ import SwiftUI
 import Testing
 import TributariesKit
 
-@testable import EssApp
+@testable import EssComponent
 
 private func config(_ text: String = "{}") throws -> [String: JSONValue] {
     try parseConfig(schema: schema, text: text)
