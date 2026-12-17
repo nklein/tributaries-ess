@@ -20,8 +20,8 @@ public struct Creature: Sendable {
 public struct Dot: Sendable, Equatable {
     public var x: Double
     public var y: Double
-    /// The species' hue, from its ID.
-    public var hue: Double
+    /// The species' ID, which gives its color.
+    public var species: String
     public var traits: SIMD8<Double>
 }
 
@@ -326,8 +326,8 @@ public struct World: Sendable {
 
     /// Every creature, for drawing.
     public func dots() -> [Dot] {
-        let hues = species.mapValues { hue(for: $0.id) }
-        return creatures.map { Dot(x: $0.x, y: $0.y, hue: hues[$0.species] ?? 0, traits: $0.traits) }
+        let ids = species.mapValues(\.id)
+        return creatures.map { Dot(x: $0.x, y: $0.y, species: ids[$0.species] ?? "", traits: $0.traits) }
     }
 }
 

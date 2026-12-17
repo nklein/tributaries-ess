@@ -47,6 +47,10 @@ Species come and go like this:
 - A species that dies out while its ID is still there stays in the output at 0 and
   isn't brought back. To try again, the person leaves and comes back as a new ID.
 
+It is also a library, `EssComponent`, which
+[tributaries-app](https://github.com/nklein/tributaries-app) shows as a tab on macOS
+and iPadOS: `makeEssSpec(surfaces:)` gives the factory.
+
 ## Running it
 
 You need macOS 15 or later and Xcode or its command-line tools.
@@ -95,8 +99,9 @@ Reset removes every creature and species.
 
 ```
 Sources/
-  EssCore/    the world: species, creatures, traits, and stepping. No UI, no gRPC.
-  EssApp/     the component, its simulation clock, the window, and the command line
+  EssCore/       the world: species, creatures, traits, and stepping. No UI, no gRPC.
+  EssComponent/  the component, its simulation clock, and its view (macOS and iOS)
+  EssApp/        the standalone app: the command line, and a window per instance
 Tests/        one directory per target
 ```
 

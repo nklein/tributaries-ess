@@ -1,6 +1,6 @@
-import AppKit
 import EssCore
 import SwiftUI
+import TributariesUI
 
 /// The world as a square, redrawn each display frame: each creature a dot in its
 /// species' color. The world wraps around, so a creature leaving one edge comes
@@ -29,13 +29,13 @@ struct EssView: View {
 
         let r = look.creaturePixels
         // One path per species, filled once: far quicker than a fill per creature.
-        var paths: [Double: Path] = [:]
+        var paths: [String: Path] = [:]
         for dot in dots {
             let p = CGPoint(x: origin.x + dot.x * side, y: origin.y + dot.y * side)
-            paths[dot.hue, default: Path()].addEllipse(in: CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r))
+            paths[dot.species, default: Path()].addEllipse(in: CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r))
         }
-        for (hue, path) in paths {
-            context.fill(path, with: .color(Color(hue: hue, saturation: idSaturation, brightness: idBrightness)))
+        for (species, path) in paths {
+            context.fill(path, with: .color(IDColor.color(for: species)))
         }
         if look.traitTint {
             for dot in dots {
@@ -49,7 +49,7 @@ struct EssView: View {
         if !model.simulation.isRunning { lines.append(Text("\(model.id) · paused").foregroundStyle(.gray)) }
         if look.legend {
             for s in species {
-                let color = Color(hue: hue(for: s.id), saturation: idSaturation, brightness: idBrightness)
+                let color = IDColor.color(for: s.id)
                 let note = s.extinct ? " · died out" : s.present ? "" : " · left"
                 lines.append(Text("● ").foregroundStyle(color) + Text("\(s.id)  \(s.population)\(note)").foregroundStyle(.gray))
             }
@@ -66,41 +66,10 @@ struct EssView: View {
 func traitColor(_ traits: SIMD8<Double>) -> Color {
     var (r, g, b) = (0.0, 0.0, 0.0)
     for i in 0..<traitCount {
-        let c = NSColor(hue: CGFloat(i) / CGFloat(traitCount), saturation: 0.9, brightness: 1, alpha: 1)
-        r += traits[i] * c.redComponent
-        g += traits[i] * c.greenComponent
-        b += traits[i] * c.blueComponent
+        let c = RGB(hue: Double(i) / Double(traitCount), saturation: 0.9, value: 1)
+        r += traits[i] * c.red
+        g += traits[i] * c.green
+        b += traits[i] * c.blue
     }
     return Color(red: r, green: g, blue: b)
-}
-
-/// An instance's window. The control plane decides when it goes, so it has no
-/// close button.
-@MainActor
-final class EssWindow {
-    private static var opened = 0
-    private let window: NSWindow
-
-    init(model: EssModel) {
-        window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 700, height: 700),
-            styleMask: [.titled, .resizable, .miniaturizable],
-            backing: .buffered,
-            defer: false
-        )
-        window.title = model.id
-        window.isReleasedWhenClosed = false
-        window.contentView = NSHostingView(rootView: EssView(model: model))
-        window.center()
-        let offset = CGFloat(Self.opened % 8) * 30
-        window.setFrameOrigin(NSPoint(x: window.frame.origin.x + offset, y: window.frame.origin.y - offset))
-        Self.opened += 1
-        // Show it even if the app isn't active, as when started from a script.
-        window.orderFrontRegardless()
-        NSApp.activate()
-    }
-
-    func close() {
-        window.close()
-    }
 }

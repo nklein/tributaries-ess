@@ -1,8 +1,10 @@
 # tributaries-ess
 
 A Tributaries model in Swift: one species per input ID, as creatures on a flat torus
-competing through a payoff matrix, in a window per instance. It outputs each species'
-population. See `README.md` for the model and for running it.
+competing through a payoff matrix, in a view per instance. It outputs each species'
+population. The `EssComponent` library is what the shared app (tributaries-app) uses;
+the `ess` executable shows each instance in a window of its own. See `README.md` for
+the model and for running it.
 
 The first part of this file covers this project. The second part,
 "Building a Tributaries component", is copied unchanged from
@@ -25,11 +27,11 @@ Sources/
     World.swift       species, creatures, stepping, and what the output and window read
     Settings.swift    EssSettings, and the default payoff matrix
     Random.swift      SplitMix64, so a seeded world plays out the same way every run
-    Colors.swift      an ID's hue, as every Tributaries component colors IDs
-  EssApp/             the executable
-    Component.swift   the ess FactorySpec, its schema, and EssModel
+  EssComponent/       the library, for macOS and iOS
+    Component.swift   makeEssSpec(surfaces:), its schema, and EssModel
     Simulation.swift  the world behind a lock, stepped about 60 times a second
-    EssView.swift     the SwiftUI drawing, and the window
+    EssView.swift     the SwiftUI drawing
+  EssApp/             the executable, macOS only
     main.swift        command line, logging, and the app without a bundle
 Tests/                one directory per target
 ```
@@ -41,6 +43,15 @@ Tests/                one directory per target
 Nothing here imports `GRPCCore`, `GRPCNIOTransportHTTP2`, or the generated
 `Nklein_TributariesProto_*` modules: that's all in `TributariesKit`. `EssModel`
 implements the kit's `Model`. `EssCore` imports neither the kit nor any UI framework.
+
+### Surfaces, not windows
+
+The model shows its view with `surfaces.show(...)` as a `.content` surface and removes
+it on exit; it never makes a window. The executable passes `TributariesUI`'s
+`WindowSurfaceHost`; the shared app shows a tab. Colors come from
+`TributariesUI.IDColor`. `EssComponent` uses no AppKit or UIKit, so it builds for iOS:
+check with `xcodebuild -scheme EssComponent -destination 'generic/platform=iOS' build`.
+The simulation belongs to the model, not the view, so a hidden tab keeps evolving.
 
 ### Two clocks
 
