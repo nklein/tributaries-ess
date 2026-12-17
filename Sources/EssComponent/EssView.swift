@@ -1,6 +1,6 @@
-import AppKit
 import EssCore
 import SwiftUI
+import TributariesUI
 
 /// The world as a square, redrawn each display frame: each creature a dot in its
 /// species' color. The world wraps around, so a creature leaving one edge comes
@@ -66,10 +66,10 @@ struct EssView: View {
 func traitColor(_ traits: SIMD8<Double>) -> Color {
     var (r, g, b) = (0.0, 0.0, 0.0)
     for i in 0..<traitCount {
-        let c = NSColor(hue: CGFloat(i) / CGFloat(traitCount), saturation: 0.9, brightness: 1, alpha: 1)
-        r += traits[i] * c.redComponent
-        g += traits[i] * c.greenComponent
-        b += traits[i] * c.blueComponent
+        let c = RGB(hue: Double(i) / Double(traitCount), saturation: 0.9, value: 1)
+        r += traits[i] * c.red
+        g += traits[i] * c.green
+        b += traits[i] * c.blue
     }
     return Color(red: r, green: g, blue: b)
 }
