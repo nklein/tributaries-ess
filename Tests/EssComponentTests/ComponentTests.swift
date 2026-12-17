@@ -4,6 +4,7 @@ import Foundation
 import SwiftUI
 import Testing
 import TributariesKit
+import TributariesUI
 
 @testable import EssComponent
 
@@ -96,7 +97,7 @@ struct EssViewTests {
     /// Colorful pixels with about an ID's hue. Hue rather than exact RGB,
     /// because the renderer may draw in another color space.
     private func pixels(_ bitmap: NSBitmapImageRep, of id: String) -> Int {
-        let target = hue(for: id)
+        let target = IDColor.hue(for: id)
         var count = 0
         for y in 0..<bitmap.pixelsHigh {
             for x in 0..<bitmap.pixelsWide {
