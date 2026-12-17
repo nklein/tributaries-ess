@@ -73,34 +73,3 @@ func traitColor(_ traits: SIMD8<Double>) -> Color {
     }
     return Color(red: r, green: g, blue: b)
 }
-
-/// An instance's window. The control plane decides when it goes, so it has no
-/// close button.
-@MainActor
-final class EssWindow {
-    private static var opened = 0
-    private let window: NSWindow
-
-    init(model: EssModel) {
-        window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 700, height: 700),
-            styleMask: [.titled, .resizable, .miniaturizable],
-            backing: .buffered,
-            defer: false
-        )
-        window.title = model.id
-        window.isReleasedWhenClosed = false
-        window.contentView = NSHostingView(rootView: EssView(model: model))
-        window.center()
-        let offset = CGFloat(Self.opened % 8) * 30
-        window.setFrameOrigin(NSPoint(x: window.frame.origin.x + offset, y: window.frame.origin.y - offset))
-        Self.opened += 1
-        // Show it even if the app isn't active, as when started from a script.
-        window.orderFrontRegardless()
-        NSApp.activate()
-    }
-
-    func close() {
-        window.close()
-    }
-}

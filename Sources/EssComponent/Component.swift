@@ -1,7 +1,9 @@
+import CoreGraphics
 import EssCore
 import Foundation
 import Synchronization
 import TributariesKit
+import TributariesUI
 
 private func number(_ value: Double, _ description: String, min: Double? = nil, max: Double? = nil, above: Double? = nil) -> JSONValue {
     var fields: [String: JSONValue] = ["type": "number", "default": .number(value), "description": .string(description)]
@@ -111,35 +113,41 @@ func settings(from config: [String: JSONValue]) throws -> (EssSettings, timeScal
     return (s, value("time_scale", 1), look)
 }
 
-public let essSpec = FactorySpec(
-    name: "ess",
-    description: "Creatures on a flat torus, one species per ID, competing through a 5×5 payoff matrix, "
-        + "in a window of its own. Takes six trait weights per ID, such as proximity-weights/6's: T1–T5 "
-        + "enter the payoff matrix, and T6 is cohesion. Outputs each species' population.",
-    input: PortSpec(.single, 6),
-    output: PortSpec(.single, 1),
-    configSchema: schema,
-    makeModel: { id in await EssModel.make(id: id) }
-)
+/// The ess factory. Each instance shows its view as a `.content` surface on
+/// `surfaces`: a window of its own in the standalone app, a tab in the shared one.
+public func makeEssSpec(surfaces: any SurfaceHost) -> FactorySpec {
+    FactorySpec(
+        name: "ess",
+        description: "Creatures on a flat torus, one species per ID, competing through a 5×5 payoff matrix, "
+            + "in a window of its own. Takes six trait weights per ID, such as proximity-weights/6's: T1–T5 "
+            + "enter the payoff matrix, and T6 is cohesion. Outputs each species' population.",
+        input: PortSpec(.single, 6),
+        output: PortSpec(.single, 1),
+        configSchema: schema,
+        makeModel: { id in await EssModel.make(id: id, surfaces: surfaces) }
+    )
+}
 
-/// One instance: a simulation and the window that shows it.
+/// One instance: a simulation and the view that shows it.
 final class EssModel: Model {
     let id: String
     let simulation: Simulation
     let look = Mutex(Look())
     private let seed = Mutex<UInt64?>(nil)
     private let configured = Mutex(false)
-    @MainActor private var window: EssWindow?
+    private let surfaces: (any SurfaceHost)?
 
     @MainActor
-    static func make(id: String) -> EssModel {
-        let model = EssModel(id: id)
-        model.window = EssWindow(model: model)
+    static func make(id: String, surfaces: any SurfaceHost) -> EssModel {
+        let model = EssModel(id: id, surfaces: surfaces)
+        surfaces.show(Surface(id: id, preferredSize: CGSize(width: 700, height: 700)) { EssView(model: model) })
         return model
     }
 
-    init(id: String) {
+    /// A model with no view, unless `surfaces` is given (see `make`).
+    init(id: String, surfaces: (any SurfaceHost)? = nil) {
         self.id = id
+        self.surfaces = surfaces
         self.simulation = Simulation(seed: UInt64.random(in: 0...UInt64.max))
     }
 
@@ -172,9 +180,8 @@ final class EssModel: Model {
 
     func exit() async {
         simulation.stop()
-        await MainActor.run {
-            window?.close()
-            window = nil
+        if let surfaces {
+            await MainActor.run { [id] in surfaces.remove(id: id) }
         }
     }
 }

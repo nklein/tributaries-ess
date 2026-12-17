@@ -25,6 +25,7 @@ let package = Package(
             dependencies: [
                 "EssCore",
                 .product(name: "TributariesKit", package: "tributaries-swift-kit"),
+                .product(name: "TributariesUI", package: "tributaries-swift-kit"),
             ]
         ),
         // The standalone app: the command line, and a window per instance.
@@ -33,6 +34,7 @@ let package = Package(
             dependencies: [
                 "EssComponent",
                 .product(name: "TributariesKit", package: "tributaries-swift-kit"),
+                .product(name: "TributariesUI", package: "tributaries-swift-kit"),
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
                 .product(name: "Logging", package: "swift-log"),
             ]
@@ -43,6 +45,7 @@ let package = Package(
             dependencies: [
                 "EssComponent", "EssCore",
                 .product(name: "TributariesKit", package: "tributaries-swift-kit"),
+                .product(name: "TributariesUI", package: "tributaries-swift-kit"),
             ]
         ),
     ]
